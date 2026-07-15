@@ -22,3 +22,6 @@ Thumbs.db
 
 # Docker env files with real credentials
 docker/.env
+
+# Internal working notes, not part of the challenge deliverable
+docs/PLAN.md

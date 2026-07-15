@@ -1,5 +1,6 @@
 using RoomBooking.Application;
 using RoomBooking.Infrastructure;
+using RoomBooking.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,5 +27,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+await IdentitySeeder.SeedAsync(app.Services);
 
 app.Run();
