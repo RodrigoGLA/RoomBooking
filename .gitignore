@@ -19,3 +19,6 @@ obj/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Docker env files with real credentials
+docker/.env
