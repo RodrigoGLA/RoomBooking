@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.OpenApi;
 using RoomBooking.Application;
+using RoomBooking.ExceptionHandling;
 using RoomBooking.Infrastructure;
 using RoomBooking.Infrastructure.Identity;
 
@@ -15,6 +16,8 @@ builder.Services.AddControllers(options =>
 });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthorization();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -44,6 +47,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
