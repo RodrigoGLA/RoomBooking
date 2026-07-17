@@ -9,10 +9,14 @@ namespace RoomBooking.Controllers;
 public class AppointmentsController : ControllerBase
 {
     private readonly CreateAppointmentHandler _createAppointmentHandler;
+    private readonly CancelAppointmentHandler _cancelAppointmentHandler;
 
-    public AppointmentsController(CreateAppointmentHandler createAppointmentHandler)
+    public AppointmentsController(
+        CreateAppointmentHandler createAppointmentHandler,
+        CancelAppointmentHandler cancelAppointmentHandler)
     {
         _createAppointmentHandler = createAppointmentHandler;
+        _cancelAppointmentHandler = cancelAppointmentHandler;
     }
 
     [HttpPost]
@@ -37,5 +41,13 @@ public class AppointmentsController : ControllerBase
             result.Status.ToString());
 
         return StatusCode(StatusCodes.Status201Created, response);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
+    {
+        await _cancelAppointmentHandler.Handle(new CancelAppointmentCommand(id), ct);
+
+        return NoContent();
     }
 }
