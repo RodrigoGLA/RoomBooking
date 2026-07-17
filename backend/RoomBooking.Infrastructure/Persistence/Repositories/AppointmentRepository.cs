@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using RoomBooking.Application.Abstractions;
 using RoomBooking.Domain.Entities;
 using RoomBooking.Domain.Enums;
-using RoomBooking.Domain.ValueObjects;
 
 namespace RoomBooking.Infrastructure.Persistence.Repositories;
 
@@ -21,21 +20,21 @@ public class AppointmentRepository : IAppointmentRepository
     public Task<Appointment?> GetByIdAsync(Guid id, CancellationToken ct) =>
         _context.Appointments.FirstOrDefaultAsync(a => a.Id == id, ct);
 
-    public async Task<IReadOnlyList<Appointment>> GetActiveByRoomAndRangeAsync(string roomId, TimeRange range, CancellationToken ct) =>
+    public async Task<IReadOnlyList<Appointment>> GetActiveByRoomAndRangeAsync(string roomId, DateTime start, DateTime end, CancellationToken ct) =>
         await _context.Appointments
             .Where(a => a.RoomId == roomId
                      && a.Status == AppointmentStatus.Confirmed
-                     && a.Range.Start < range.End
-                     && range.Start < a.Range.End)
+                     && a.Range.Start < end
+                     && start < a.Range.End)
             .OrderBy(a => a.Range.Start)
             .ToListAsync(ct);
 
-    public Task<bool> HasOverlapAsync(string roomId, TimeRange range, CancellationToken ct) =>
+    public Task<bool> HasOverlapAsync(string roomId, DateTime start, DateTime end, CancellationToken ct) =>
         _context.Appointments.AnyAsync(a =>
             a.RoomId == roomId
             && a.Status == AppointmentStatus.Confirmed
-            && a.Range.Start < range.End
-            && range.Start < a.Range.End, ct);
+            && a.Range.Start < end
+            && start < a.Range.End, ct);
 
     public Task SaveChangesAsync(CancellationToken ct) =>
         _context.SaveChangesAsync(ct);

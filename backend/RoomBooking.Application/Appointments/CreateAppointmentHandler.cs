@@ -28,7 +28,7 @@ public class CreateAppointmentHandler
 
         var range = TimeRange.Create(command.Start, command.End);
 
-        if (await _appointmentRepository.HasOverlapAsync(room.Id, range, ct))
+        if (await _appointmentRepository.HasOverlapAsync(room.Id, range.Start, range.End, ct))
             throw new DomainException($"Room '{room.Id}' is already booked for part of the requested time range.");
 
         var appointment = Appointment.Create(_currentUser.UserId, room, command.Title, range, command.AttendeeCount);
