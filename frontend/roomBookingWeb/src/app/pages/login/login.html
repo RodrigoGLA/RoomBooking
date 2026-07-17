@@ -1,0 +1,44 @@
+<div class="login-page">
+  <div class="login-card">
+    <h1 class="login-card__title">RoomBooking</h1>
+    <p class="login-card__subtitle">Inicia sesión para continuar</p>
+
+    <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-field">
+        <label for="username">Usuario</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Ingresa tu usuario"
+        />
+        @if (form.controls.username.invalid && form.controls.username.touched) {
+          <span class="form-field__error">El usuario es obligatorio</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Ingresa tu contraseña"
+        />
+        @if (form.controls.password.invalid && form.controls.password.touched) {
+          <span class="form-field__error">La contraseña es obligatoria</span>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="login-form__error">{{ errorMessage() }}</div>
+      }
+
+      <button type="submit" class="btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+      </button>
+    </form>
+  </div>
+</div>
