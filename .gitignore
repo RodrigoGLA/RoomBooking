@@ -25,3 +25,4 @@ docker/.env
 
 # Internal working notes, not part of the challenge deliverable
 docs/PLAN.md
+docs/CHAT_EXPLAINED.md

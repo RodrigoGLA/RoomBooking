@@ -189,6 +189,32 @@ namespace RoomBooking.Infrastructure.Persistence.Migrations
                     b.ToTable("Appointments", (string)null);
                 });
 
+            modelBuilder.Entity("RoomBooking.Domain.Entities.ChatMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.ToTable("ChatMessages", (string)null);
+                });
+
             modelBuilder.Entity("RoomBooking.Domain.Entities.Room", b =>
                 {
                     b.Property<string>("Id")
@@ -382,6 +408,15 @@ namespace RoomBooking.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Range")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RoomBooking.Domain.Entities.ChatMessage", b =>
+                {
+                    b.HasOne("RoomBooking.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

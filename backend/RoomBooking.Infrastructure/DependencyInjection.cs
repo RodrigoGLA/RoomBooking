@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using RoomBooking.Application.Abstractions;
 using RoomBooking.Infrastructure.Auth;
+using RoomBooking.Infrastructure.Chat;
 using RoomBooking.Infrastructure.Identity;
 using RoomBooking.Infrastructure.Persistence;
 using RoomBooking.Infrastructure.Persistence.Repositories;
@@ -33,6 +35,18 @@ public static class DependencyInjection
 
         services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+
+        var groqOptions = configuration.GetSection("Groq").Get<GroqOptions>()
+            ?? throw new InvalidOperationException("Missing 'Groq' configuration section.");
+
+        services.Configure<GroqOptions>(configuration.GetSection("Groq"));
+        services.AddHttpClient<IChatCompletionClient, GroqChatCompletionClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.groq.com/openai/v1/");
+            client.Timeout = TimeSpan.FromSeconds(30);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", groqOptions.ApiKey);
+        });
 
         var jwtOptions = configuration.GetSection("Jwt").Get<JwtOptions>()
             ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
