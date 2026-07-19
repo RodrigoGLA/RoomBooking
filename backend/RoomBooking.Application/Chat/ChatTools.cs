@@ -8,7 +8,7 @@ public static class ChatTools
     {
         new(
             "list_available_rooms",
-            "Lista las salas que tienen al menos un hueco libre en el rango de tiempo pedido.",
+            "Lista las salas que tienen al menos un hueco libre en el rango de tiempo pedido. Llamar solo si el usuario pidió explícitamente ver disponibilidad para una fecha/horario concreto; no usar como respuesta a un saludo o a un mensaje sin pedido concreto.",
             """
             {
               "type": "object",
