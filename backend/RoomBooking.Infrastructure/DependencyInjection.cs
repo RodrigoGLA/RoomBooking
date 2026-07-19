@@ -1,4 +1,6 @@
+using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -46,6 +48,30 @@ public static class DependencyInjection
             client.BaseAddress = new Uri("https://api.groq.com/openai/v1/");
             client.Timeout = TimeSpan.FromSeconds(30);
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", groqOptions.ApiKey);
+        })
+        // Some dev machines/networks advertise IPv6 (DNS AAAA records resolve) but don't actually
+        // route it, so .NET's dual-stack connect can stall on the IPv6 attempt for the whole
+        // HttpClient.Timeout before falling back to IPv4. Resolve and connect IPv4-only to avoid
+        // ever racing a broken IPv6 path.
+        .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            ConnectCallback = async (context, cancellationToken) =>
+            {
+                var addresses = await Dns.GetHostAddressesAsync(
+                    context.DnsEndPoint.Host, AddressFamily.InterNetwork, cancellationToken);
+
+                var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                try
+                {
+                    await socket.ConnectAsync(new IPEndPoint(addresses[0], context.DnsEndPoint.Port), cancellationToken);
+                    return new NetworkStream(socket, ownsSocket: true);
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            }
         });
 
         var jwtOptions = configuration.GetSection("Jwt").Get<JwtOptions>()
