@@ -1,50 +1,11 @@
-import { Component, ElementRef, effect, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ChatMessage } from '../../core/chat/chat-message.model';
+import { ChatService } from '../../core/chat/chat.service';
 import { ChatBubble } from '../../components/chat-bubble/chat-bubble';
 
-const MOCK_CONVERSATION: ChatMessage[] = [
-  {
-    id: '1',
-    role: 'Assistant',
-    content: "Hi! I'm your RoomBooking assistant. How can I help you today?",
-    createdAtUtc: '2026-07-18T09:00:00Z',
-  },
-  {
-    id: '2',
-    role: 'User',
-    content: 'I need a meeting room for 5 people tomorrow at 3pm.',
-    createdAtUtc: '2026-07-18T09:00:20Z',
-  },
-  {
-    id: '3',
-    role: 'Assistant',
-    content: 'Sure! Let me check available rooms for tomorrow at 3:00 PM for 5 people...',
-    createdAtUtc: '2026-07-18T09:00:23Z',
-  },
-  {
-    id: '4',
-    role: 'Assistant',
-    content: "I found Room B - Sapphire available with capacity for 6. Would you like me to book it?",
-    createdAtUtc: '2026-07-18T09:00:26Z',
-  },
-  {
-    id: '5',
-    role: 'User',
-    content: 'Yes, please book it.',
-    createdAtUtc: '2026-07-18T09:00:40Z',
-  },
-  {
-    id: '6',
-    role: 'Assistant',
-    content:
-      "Done! Room B - Sapphire is booked for tomorrow from 3:00 PM to 4:00 PM. You'll get a confirmation shortly.",
-    createdAtUtc: '2026-07-18T09:00:43Z',
-  },
-];
-
-const MOCK_REPLY = "Got it, I'll take care of that for you.";
+const ERROR_REPLY = "Sorry, I couldn't process that. Please try again.";
 
 @Component({
   selector: 'app-chatbox',
@@ -53,16 +14,17 @@ const MOCK_REPLY = "Got it, I'll take care of that for you.";
   styleUrl: './chatbox.scss',
 })
 export class Chatbox {
+  private readonly chatService = inject(ChatService);
   private readonly scrollContainer = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
 
-  protected readonly messages = signal<ChatMessage[]>(MOCK_CONVERSATION);
+  protected readonly messages = signal<ChatMessage[]>([]);
   protected readonly draft = signal('');
-  protected readonly assistantTyping = signal(false);
+  protected readonly waitingForReply = signal(false);
 
   constructor() {
     effect(() => {
       this.messages();
-      this.assistantTyping();
+      this.waitingForReply();
       const el = this.scrollContainer()?.nativeElement;
       if (el) {
         queueMicrotask(() => {
@@ -74,16 +36,22 @@ export class Chatbox {
 
   protected sendMessage(): void {
     const content = this.draft().trim();
-    if (!content) return;
+    if (!content || this.waitingForReply()) return;
 
     this.messages.update((list) => [...list, this.buildMessage('User', content)]);
     this.draft.set('');
+    this.waitingForReply.set(true);
 
-    this.assistantTyping.set(true);
-    setTimeout(() => {
-      this.messages.update((list) => [...list, this.buildMessage('Assistant', MOCK_REPLY)]);
-      this.assistantTyping.set(false);
-    }, 900);
+    this.chatService.sendMessage(content).subscribe({
+      next: (response) => {
+        this.messages.update((list) => [...list, this.buildMessage('Assistant', response.reply)]);
+        this.waitingForReply.set(false);
+      },
+      error: () => {
+        this.messages.update((list) => [...list, this.buildMessage('Assistant', ERROR_REPLY)]);
+        this.waitingForReply.set(false);
+      },
+    });
   }
 
   private buildMessage(role: ChatMessage['role'], content: string): ChatMessage {

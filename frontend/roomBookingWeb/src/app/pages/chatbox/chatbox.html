@@ -4,7 +4,7 @@
       <app-chat-bubble [message]="message" />
     }
 
-    @if (assistantTyping()) {
+    @if (waitingForReply()) {
       <div class="message message--typing" aria-label="Assistant is typing">
         <span class="typing-dot"></span>
         <span class="typing-dot"></span>
@@ -17,13 +17,19 @@
     <input
       type="text"
       class="chat__input"
-      placeholder="Write your message"
+      placeholder="{{ waitingForReply() ? 'Waiting for response...' : 'Write your message' }}"
       name="draft"
       autocomplete="off"
       [ngModel]="draft()"
       (ngModelChange)="draft.set($event)"
+      [disabled]="waitingForReply()"
     />
-    <button type="submit" class="chat__send" [disabled]="!draft().trim()" aria-label="Send message">
+    <button
+      type="submit"
+      class="chat__send"
+      [disabled]="!draft().trim() || waitingForReply()"
+      aria-label="Send message"
+    >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M4 12l16-7-6 16-2.5-7L4 12Z" stroke-linecap="round" stroke-linejoin="round" />
       </svg>

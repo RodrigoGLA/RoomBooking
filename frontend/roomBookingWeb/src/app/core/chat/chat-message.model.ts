@@ -6,3 +6,7 @@ export interface ChatMessage {
   content: string;
   createdAtUtc: string;
 }
+
+export interface SendChatMessageResponse {
+  reply: string;
+}

@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { Chatbox } from './chatbox';
 
@@ -9,6 +11,7 @@ describe('Chatbox', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Chatbox],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Chatbox);
