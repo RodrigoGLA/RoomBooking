@@ -1,0 +1,21 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=roombooking;Username=roombooking;Password=your-local-postgres-password"
+  },
+  "Jwt": {
+    "Key": "generate-a-random-256-bit-key-eg-openssl-rand-base64-48",
+    "Issuer": "RoomBooking",
+    "Audience": "RoomBooking",
+    "ExpiryMinutes": 120
+  },
+  "Groq": {
+    "ApiKey": "your-groq-api-key-here",
+    "Model": "llama-3.3-70b-versatile"
+  }
+}
