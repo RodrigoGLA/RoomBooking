@@ -29,6 +29,12 @@ public class AppointmentRepository : IAppointmentRepository
             .OrderBy(a => a.Range.Start)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Appointment>> GetActiveByUserAsync(Guid userId, CancellationToken ct) =>
+        await _context.Appointments
+            .Where(a => a.UserId == userId && a.Status == AppointmentStatus.Confirmed)
+            .OrderBy(a => a.Range.Start)
+            .ToListAsync(ct);
+
     public Task<bool> HasOverlapAsync(string roomId, DateTime start, DateTime end, CancellationToken ct) =>
         _context.Appointments.AnyAsync(a =>
             a.RoomId == roomId

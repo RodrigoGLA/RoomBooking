@@ -1,3 +1,31 @@
-<div class="placeholder">
-  <p>My Bookings — coming soon</p>
+<div class="bookings">
+  <h1 class="bookings__title">My Bookings</h1>
+
+  @if (errorMessage()) {
+    <p class="bookings__error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="bookings__status">Loading...</p>
+  } @else if (bookings().length === 0) {
+    <p class="bookings__status">You don't have any active bookings.</p>
+  } @else {
+    <div class="bookings__list">
+      @for (booking of bookings(); track booking.id) {
+        <app-booking-item [appointment]="booking" (deleteRequested)="onDeleteRequested($event)" />
+      }
+    </div>
+  }
 </div>
+
+@if (pendingDelete()) {
+  <app-confirm-dialog
+    title="Cancel booking?"
+    [message]="pendingDeleteMessage()"
+    confirmLabel="Delete"
+    cancelLabel="Keep it"
+    [confirmDisabled]="deleting()"
+    (confirmed)="onConfirmDelete()"
+    (cancelled)="onCancelDelete()"
+  />
+}

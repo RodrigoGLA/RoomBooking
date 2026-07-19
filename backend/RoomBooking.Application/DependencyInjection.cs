@@ -11,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddScoped<CreateAppointmentHandler>();
         services.AddScoped<CancelAppointmentHandler>();
+        services.AddScoped<GetMyAppointmentsHandler>();
         services.AddScoped<ListAvailableRoomsHandler>();
         services.AddScoped<GetRoomScheduleHandler>();
         services.AddScoped<SendChatMessageHandler>();

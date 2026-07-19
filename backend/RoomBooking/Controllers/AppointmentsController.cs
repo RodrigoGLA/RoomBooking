@@ -10,13 +10,27 @@ public class AppointmentsController : ControllerBase
 {
     private readonly CreateAppointmentHandler _createAppointmentHandler;
     private readonly CancelAppointmentHandler _cancelAppointmentHandler;
+    private readonly GetMyAppointmentsHandler _getMyAppointmentsHandler;
 
     public AppointmentsController(
         CreateAppointmentHandler createAppointmentHandler,
-        CancelAppointmentHandler cancelAppointmentHandler)
+        CancelAppointmentHandler cancelAppointmentHandler,
+        GetMyAppointmentsHandler getMyAppointmentsHandler)
     {
         _createAppointmentHandler = createAppointmentHandler;
         _cancelAppointmentHandler = cancelAppointmentHandler;
+        _getMyAppointmentsHandler = getMyAppointmentsHandler;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetMine(CancellationToken ct)
+    {
+        var results = await _getMyAppointmentsHandler.Handle(ct);
+
+        var response = results.Select(r => new AppointmentResponse(
+            r.Id, r.RoomId, r.Start, r.End, r.Title, r.AttendeeCount, r.Status.ToString()));
+
+        return Ok(response);
     }
 
     [HttpPost]
