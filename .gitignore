@@ -19,3 +19,13 @@ obj/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Docker env files with real credentials
+docker/.env
+
+# Local secrets (never commit real values, see appsettings.Development.json.example)
+backend/RoomBooking/appsettings.Development.json
+
+# Internal working notes, not part of the challenge deliverable
+doc/PLAN.md
+doc/CHAT_EXPLAINED.md

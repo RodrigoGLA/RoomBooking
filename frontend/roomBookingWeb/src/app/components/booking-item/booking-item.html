@@ -1,0 +1,24 @@
+<div class="booking-item">
+  <div class="booking-item__info">
+    <h3 class="booking-item__title">{{ appointment().title }}</h3>
+    <p class="booking-item__meta">
+      Room {{ appointment().roomId }} · {{ appointment().start | date: 'EEE, MMM d' }} ·
+      {{ appointment().start | date: 'shortTime' }} – {{ appointment().end | date: 'shortTime' }}
+    </p>
+    <p class="booking-item__attendees">{{ appointment().attendeeCount }} attendees</p>
+  </div>
+  <button
+    type="button"
+    class="booking-item__delete"
+    (click)="onDeleteClick()"
+    aria-label="Delete booking"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path
+        d="M4 7h16M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7m2 0v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7h10Z"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+</div>

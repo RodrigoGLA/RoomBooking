@@ -1,0 +1,33 @@
+/* You can add global styles to this file, and also import other style files */
+
+:root {
+  --color-bg: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-border: #e1e4ea;
+  --color-text: #1f2430;
+  --color-text-muted: #6b7280;
+
+  --color-primary: #3b6ee0;
+  --color-primary-hover: #3059bf;
+  --color-primary-soft: rgba(59, 110, 224, 0.15);
+
+  --color-danger: #d64545;
+  --color-danger-soft: rgba(214, 69, 69, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+}
