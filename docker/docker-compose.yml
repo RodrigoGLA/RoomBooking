@@ -40,6 +40,8 @@ services:
   frontend:
     build:
       context: ../frontend/roomBookingWeb
+      args:
+        NG_BUILD_CONFIG: production,docker
     container_name: roombooking-frontend
     ports:
       - "4200:80"

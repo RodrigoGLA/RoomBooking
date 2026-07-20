@@ -27,5 +27,5 @@ docker/.env
 backend/RoomBooking/appsettings.Development.json
 
 # Internal working notes, not part of the challenge deliverable
-docs/PLAN.md
-docs/CHAT_EXPLAINED.md
+doc/PLAN.md
+doc/CHAT_EXPLAINED.md

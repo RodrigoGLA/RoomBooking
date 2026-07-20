@@ -2,6 +2,8 @@
 
 Guía para levantar el stack completo de RoomBooking (frontend Angular + API .NET 10 + PostgreSQL) en Docker, sin necesidad de instalar Node ni el SDK de .NET localmente.
 
+> Esto es para **desarrollo local**. Para el despliegue en la nube (Google Cloud Run + Neon), ver [doc/DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Prerrequisitos
 
 - Docker y Docker Compose instalados.
@@ -37,9 +39,11 @@ Guía para levantar el stack completo de RoomBooking (frontend Angular + API .NE
 
 ### Cómo se conectan frontend y backend
 
-El frontend Angular está compilado con `apiUrl: '/api'` (ruta relativa, ver `src/environments/environment.ts`) — no apunta a ningún host fijo. El `nginx.conf` del contenedor `frontend` hace de reverse proxy: sirve los archivos estáticos del build y reenvía todo lo que llega a `/api/*` hacia `http://backend:8080/api/*` (el nombre `backend` resuelve por la red interna de Docker Compose).
+El navegador le pega **directo** al backend en `http://localhost:8080/api` — no hay proxy de por medio. El contenedor `frontend` (`nginx.conf`) solo sirve los archivos estáticos del build de Angular; no reenvía nada.
 
-Por esto el navegador ve todo como un solo origen (`http://localhost:4200`) — no hace falta configurar CORS ni hardcodear la URL del backend en ningún lado.
+Esto funciona porque el build de Angular para Docker usa una configuración dedicada (`environment.docker.ts`, con `apiUrl: 'http://localhost:8080/api'`), seleccionada vía el build-arg `NG_BUILD_CONFIG: production,docker` en `docker/docker-compose.yml`. El backend tiene habilitado CORS para `http://localhost:4200` en `Program.cs` (política `AngularDevCors`), así que el navegador acepta la llamada cross-origin sin problema.
+
+(La razón de no usar un proxy de nginx acá — que sí sería posible y más simple localmente — es mantener el mismo enfoque que producción, donde el proxy nginx-a-nginx resultó no viable; ver [doc/DEPLOYMENT.md](DEPLOYMENT.md#por-qué-no-hay-proxy-nginx-acá) para el detalle.)
 
 ## Apagar / limpiar
 
@@ -68,7 +72,7 @@ Todas se definen en `docker/.env` (nunca se commitea; `docker/.env.example` es l
 
 Estas variables llegan al backend vía `docker/docker-compose.yml` (servicio `backend`), que las mapea a la configuración de ASP.NET Core usando la convención de doble guion bajo (`Jwt__Key`, `Groq__ApiKey`, `ConnectionStrings__DefaultConnection`, etc.).
 
-El **frontend no tiene variables de entorno ni secretos propios** — es una app Angular estática, sin `.env`. Su única configuración (`apiUrl`) se compila en build-time y ya apunta al proxy `/api` de nginx (ver arriba), así que no requiere nada en `docker/.env`.
+El **frontend no tiene variables de entorno ni secretos propios** — es una app Angular estática, sin `.env`. Su única configuración (`apiUrl`) se compila en build-time (ver "Cómo se conectan frontend y backend" arriba), así que no requiere nada en `docker/.env`.
 
 ## Seguridad
 
@@ -80,5 +84,5 @@ El **frontend no tiene variables de entorno ni secretos propios** — es una app
 - **El backend no arranca / falla al migrar**: confirmá que el contenedor `postgres` esté `healthy` (`docker compose ps`) y que las credenciales en `docker/.env` coincidan entre `POSTGRES_*` y lo que espera el backend (se arman automáticamente desde las mismas variables, así que no debería desalinearse).
 - **Error de conexión con Groq / timeouts**: revisá que el contenedor tenga salida a internet hacia `api.groq.com` y que `GROQ_API_KEY` sea válida.
 - **Cambios en el código no se reflejan**: hace falta reconstruir la imagen — `docker compose -f docker/docker-compose.yml up --build`.
-- **El frontend carga pero las llamadas a `/api` fallan (errores 502/504 en la consola del navegador)**: confirmá que el contenedor `backend` esté `Up` (`docker compose ps`) y revisá sus logs (`docker compose logs backend`) — nginx solo reenvía, si el backend no está levantado la llamada falla.
+- **El frontend carga pero las llamadas a la API fallan (`ERR_CONNECTION_REFUSED` o error de CORS en la consola del navegador)**: confirmá que el contenedor `backend` esté `Up` (`docker compose ps`) y escuchando en `localhost:8080`; revisá sus logs (`docker compose logs backend`) si no arrancó.
 - **Una ruta interna (ej. `/dashboard`) da 404 al refrescar el navegador**: revisar que `frontend/roomBookingWeb/nginx.conf` tenga el `try_files $uri $uri/ /index.html;` — es el fallback necesario para el router de Angular (SPA).

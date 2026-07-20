@@ -5,7 +5,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+ARG NG_BUILD_CONFIG=production
+RUN npx ng build --configuration=$NG_BUILD_CONFIG
 
 FROM nginx:1.27-alpine AS final
 COPY nginx.conf /etc/nginx/conf.d/default.conf

@@ -46,7 +46,9 @@ const string AngularDevCors = "AngularDev";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(AngularDevCors, policy => policy
-        .WithOrigins("http://localhost:4200")
+        .WithOrigins(
+            "http://localhost:4200",
+            "https://roombooking-frontend-248335398904.southamerica-east1.run.app")
         .AllowAnyHeader()
         .AllowAnyMethod());
 });
