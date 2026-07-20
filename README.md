@@ -13,6 +13,7 @@ A meeting-room booking system for a fictional office ("Cubo Itaú", 5 rooms) wit
 |---|---|
 | **This file** | Approach, architecture, tech stack, communication flow, how to run it |
 | [doc/README.md](doc/README.md) | Formal challenge deliverable: Project Overview + Component Diagram |
+| [doc/RoomBooking.ipynb](doc/RoomBooking.ipynb) | Jupyter notebook: technologies explained with real code, plus a live demo against the production API |
 | [backend/DATA_MODEL.md](backend/DATA_MODEL.md) | Entities, relationships, ER diagram |
 | [doc/DOCKER.md](doc/DOCKER.md) | Local development setup (Docker Compose) |
 | [doc/DEPLOYMENT.md](doc/DEPLOYMENT.md) | Production deployment (Google Cloud Run + Neon) |

@@ -2,7 +2,7 @@
 
 This is the formal documentation deliverable requested by the Promtior Technical Challenge (see `doc/2026-04 - IA Engineer - RoomBooking - OK.pdf`, section "Required documentation"): a **Project Overview** and a **Component Diagram** covering the full request/response flow of the chatbot.
 
-For architecture, tech stack, and "how to run this" instructions, see the [root README](../README.md). This file focuses on the two pieces the challenge explicitly asks for.
+For architecture, tech stack, and "how to run this" instructions, see the [root README](../README.md). This file focuses on the two pieces the challenge explicitly asks for. For the technologies-used writeup with code examples (the other required deliverable), see [`doc/RoomBooking.ipynb`](RoomBooking.ipynb).
 
 ## Project Overview
 
@@ -104,6 +104,7 @@ Two properties worth calling out:
 ## See also
 
 - [Root README](../README.md) — architecture, tech stack, how to run the project.
+- [doc/RoomBooking.ipynb](RoomBooking.ipynb) — technologies used, explained with real code and a live demo against production.
 - [backend/DATA_MODEL.md](../backend/DATA_MODEL.md) — entities, relationships, ER diagram.
 - [doc/DOCKER.md](DOCKER.md) — local development setup.
 - [doc/DEPLOYMENT.md](DEPLOYMENT.md) — production deployment (Google Cloud Run + Neon).
