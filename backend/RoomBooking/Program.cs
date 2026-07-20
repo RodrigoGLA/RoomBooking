@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using RoomBooking.Application;
 using RoomBooking.ExceptionHandling;
 using RoomBooking.Infrastructure;
 using RoomBooking.Infrastructure.Identity;
+using RoomBooking.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,6 +69,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
 
 await IdentitySeeder.SeedAsync(app.Services);
 
